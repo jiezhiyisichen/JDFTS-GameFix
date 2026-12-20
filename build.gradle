@@ -1,0 +1,106 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'eclipse'
+
+version = '1.0.0'
+group = 'com.jdfts.gamefix'
+archivesBaseName = 'JDFTS-gamefix'
+
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+
+compileJava.options.encoding = 'UTF-8'
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net/' }
+    maven { url = 'https://maven.aliyun.com/repository/public' }
+    mavenCentral()
+}
+
+minecraft {
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'SCAN,REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+            jvmArgs '-Dfml.coreMods.load=com.jdfts.gamefix.core.GamefixCorePlugin', '-Djdfts.splash.holdMs=6000'
+        }
+
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', ''
+            property 'forge.logging.console.level', 'info'
+        }
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2859'
+
+    // Pure-Java H.264/MP4 decoder for the background video player (BSD-2-Clause).
+    // Shaded into the mod jar below so nothing extra has to be installed.
+    compile 'org.jcodec:jcodec:0.2.5'
+    compile 'org.jcodec:jcodec-javase:0.2.5'
+}
+
+// FML 1.12.2's mod scanner uses ASM 5.2 and chokes on slf4j-api 1.8's Java 9
+// module-info entry in the dev classpath. Pin the 1.7.25 line that the game
+// itself ships with (the shim isn't needed at runtime).
+configurations.all {
+    resolutionStrategy {
+        force 'org.slf4j:slf4j-api:1.7.25'
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+            "Specification-Title"        : "JDFTS-gamefix",
+            "Specification-Vendor"       : "jiezhi",
+            "Specification-Version"      : "1",
+            "Implementation-Title"       : project.name,
+            "Implementation-Version"     : "${version}",
+            "Implementation-Vendor"      : "jiezhi",
+            "FMLCorePlugin"              : "com.jdfts.gamefix.core.GamefixCorePlugin",
+            "FMLCorePluginContainsFMLMod": "true",
+            "Implementation-Timestamp"   : new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+    // Shade the JCodec jars into the mod jar (video decoding with no runtime deps).
+    // AACUtils is replaced by our patched copy in src/main/java (tolerates MP4s
+    // whose AAC esds box JCodec cannot parse; the original threw away the whole
+    // video track in that case).
+    from({ configurations.runtimeClasspath.findAll { it.name.startsWith('jcodec') }.collect { zipTree(it) } }) {
+        eachFile { fcd ->
+            String p = fcd.relativePath.pathString
+            if (p == 'org/jcodec/codecs/aac/AACUtils.class' || p.startsWith('org/jcodec/codecs/aac/AACUtils$')) {
+                fcd.exclude()
+            }
+        }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jar.finalizedBy('reobfJar')
+
+// Offline harness: renders the splash screen with synthetic data and dumps PNGs,
+// so layout/typography can be reviewed without booting the game.
+task runPreview(type: JavaExec, dependsOn: 'classes') {
+    group = 'jdfts'
+    description = 'Render splash screen frames to preview/*.png'
+    main = 'com.jdfts.gamefix.preview.SplashPreview'
+    classpath = sourceSets.main.runtimeClasspath
+    args = ['preview', '1280', '720']
+    systemProperty 'jdfts.preview.mcjar', 'D:/桌面/文件收纳/Game/.minecraft/versions/1.12.2/1.12.2.jar'
+    jvmArgs '-Djava.library.path=D:/桌面/文件收纳/Game/.minecraft/versions/HBM Steamy魔改版/natives-windows-x86_64'
+}

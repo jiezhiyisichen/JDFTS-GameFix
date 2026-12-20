@@ -1,0 +1,16 @@
+[
+{
+  "modid": "jdftsgamefix",
+  "name": "JDFTS-gamefix",
+  "description": "Custom splash / mod-loading screen for MC 1.12.2 Forge: silky progress bar, live mod-loading readout, memory / CPU / FPS telemetry.",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "https://github.com/jiezhiyisichen/JDFTS-GameFix",
+  "updateUrl": "",
+  "authorList": ["jiezhi", "jiezhiyisichen"],
+  "credits": "Author: jiezhiyisichen (节枝). GPL-3.0. Layout inspired by a reference splash screen.",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
