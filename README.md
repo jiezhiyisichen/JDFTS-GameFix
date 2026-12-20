@@ -11,6 +11,8 @@ Minecraft **1.12.2 Forge** 的加载界面美化模组（coremod）：把 Forge 
 ## 作者与开源署名（必读）
 
 - **作者**：jiezhiyisichen（节枝 / 树上的节枝）
+  - GitHub：[jiezhiyisichen](https://github.com/jiezhiyisichen)
+  - Gitee：[jiezhi-bililbli（树上的节枝jiezhi）](https://gitee.com/jiezhi-bililbli)
 - 本项目以 **GNU General Public License v3.0** 开源。
 - 使用、修改或分发本项目的代码（或基于它的衍生作品）时，必须：
   1. **开源**：按 GPL-3.0 公开完整的对应源码（含修改）；
